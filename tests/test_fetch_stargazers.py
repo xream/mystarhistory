@@ -68,6 +68,6 @@ def test_uses_correct_api_endpoint(monkeypatch):
 
     assert captured["args"][0] == "gh"
     assert captured["args"][1] == "api"
-    assert "/repos/owner/name/stargazers" in captured["args"]
+    assert "/repos/owner/name/stargazers?per_page=100" in captured["args"]
     assert "--paginate" in captured["args"]
     assert "Accept: application/vnd.github.v3.star+json" in captured["args"]

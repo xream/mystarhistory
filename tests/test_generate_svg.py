@@ -7,6 +7,7 @@ files deliberately and commit them:
 """
 import sys
 import xml.etree.ElementTree as ET
+import re
 from pathlib import Path
 
 import pytest
@@ -136,3 +137,16 @@ def test_generated_svg_has_embedded_font(tmp_path, fixture_dates, fixture_repo):
     assert "@font-face" in svg
     assert "data:font/woff2;charset=utf-8;base64," in svg
     assert "Handlee" in svg
+
+
+def test_large_history_limits_axis_labels(tmp_path, fixture_repo):
+    dates = [f"{year}-{month:02d}-01T00:00:00Z"
+             for year in range(2020, 2026) for month in range(1, 13)]
+    dates += ["2025-12-31T00:00:00Z"] * 10_000
+
+    svg = _render(tmp_path, dates, fixture_repo)
+    root = ET.fromstring(svg)
+    labels = list(root.iter("{http://www.w3.org/2000/svg}text"))
+
+    assert sum(label.get("text-anchor") == "end" for label in labels) <= 10
+    assert sum(bool(re.fullmatch(r"[A-Z][a-z]{2} \d{4}", label.text or "")) for label in labels) <= 12

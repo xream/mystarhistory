@@ -99,7 +99,11 @@ def generate_svg(repo, dates, output, color, title, width=800, height=533, dark=
     plot_w, plot_h = w - pad_l - pad_r, h - pad_t - pad_b
 
     max_stars = cum_data[-1][1]
-    y_max = max(25, math.ceil(max_stars / 25) * 25)
+    raw_step = max_stars / 8
+    magnitude = 10 ** math.floor(math.log10(raw_step)) if raw_step else 1
+    y_step = next(step * magnitude for step in (1, 2, 5, 10) if step * magnitude >= raw_step)
+    y_step = max(25, int(y_step))
+    y_max = math.ceil(max_stars / y_step) * y_step
 
     first_date = datetime.fromisoformat(cum_data[0][0])
     last_date = datetime.fromisoformat(cum_data[-1][0])
@@ -162,7 +166,7 @@ def generate_svg(repo, dates, output, color, title, width=800, height=533, dark=
 
     # Y-axis
     y_elements = []
-    for i in range(0, y_max + 1, 25):
+    for i in range(0, y_max + 1, y_step):
         y_val = pad_t + plot_h - (i / y_max) * plot_h
         if i > 0:
             y_elements.append(
@@ -185,6 +189,7 @@ def generate_svg(repo, dates, output, color, title, width=800, height=533, dark=
             month_positions.append((x, dt))
             prev_month = month_key
 
+    month_positions = month_positions[::max(1, math.ceil(len(month_positions) / 10))]
     x_labels = []
     for i, (x, dt) in enumerate(month_positions):
         cx = (x + month_positions[i+1][0]) / 2 if i < len(month_positions) - 1 else (x + (w - pad_r)) / 2
