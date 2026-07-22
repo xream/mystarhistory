@@ -27,7 +27,7 @@ def fetch_stargazers(repo):
     """Fetch star timestamps from GitHub API via gh CLI."""
     result = subprocess.run(
         ['gh', 'api', '-H', 'Accept: application/vnd.github.v3.star+json',
-         f'/repos/{repo}/stargazers', '--paginate',
+         f'/repos/{repo}/stargazers?per_page=100', '--paginate',
          '--jq', '.[].starred_at'],
         capture_output=True, text=True, timeout=60
     )
